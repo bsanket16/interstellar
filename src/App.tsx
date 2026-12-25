@@ -1,0 +1,74 @@
+import { useEffect, useRef, useState } from 'react';
+import { CircleHelp, Stars } from 'lucide-react';
+import { exportEvents, formatTime, getSessionId, logEvent, readEvents, type ActivityEvent, type Identity } from './services/activityLog';
+
+const GUEST_PASSWORD = 'aastu1628';
+const OWNER_PASSWORD = import.meta.env.VITE_OWNER_PASSWORD;
+const HINT = 'What I call you, what Ash calls you (but mind the spelling), followed by our birthdates.';
+const STARS = Array.from({ length: 22 }, (_, i) => ({ left: `${(i * 47 + 9) % 100}%`, top: `${(i * 71 + 5) % 100}%`, delay: `${(i % 7) * -0.8}s`, size: i % 5 === 0 ? 2 : 1 }));
+
+function App() {
+  const [password, setPassword] = useState(''); const [hintOpen, setHintOpen] = useState(false); const [identity, setIdentity] = useState<Identity | null>(null);
+  const [events, setEvents] = useState<ActivityEvent[]>([]); const [failed, setFailed] = useState(0); const [error, setError] = useState(false); const [screen, setScreen] = useState('Password screen');
+  const previousScreen = useRef(''); const screenStarted = useRef(Date.now()); const inputRef = useRef<HTMLInputElement>(null);
+  const currentScreen = useRef(screen); const currentIdentity = useRef(identity);
+  currentScreen.current = screen; currentIdentity.current = identity;
+
+  useEffect(() => {
+    const existing = readEvents(); const sessionId = getSessionId(); const resumed = existing.some(e => e.sessionId === sessionId);
+    logEvent('Website opened', 'Website opened.', 'Password screen');
+    logEvent(resumed ? 'Session resumed' : 'New session started', resumed ? 'Session resumed.' : 'New session started.', 'Password screen');
+    logEvent('Screen viewed', 'Password screen viewed.', 'Password screen'); logEvent('Password screen viewed', 'Password screen viewed.', 'Password screen');
+    const activity = () => logEvent('Session activity', 'Session activity.', currentScreen.current, currentIdentity.current ?? undefined);
+    const interval = window.setInterval(activity, 60_000); const close = () => {
+      const activeScreen = currentScreen.current;
+      const seconds = Math.max(0, Math.round((Date.now() - screenStarted.current) / 1000));
+      logEvent('Screen time', `Spent ${seconds} seconds on ${activeScreen.toLowerCase()}.`, activeScreen, currentIdentity.current ?? undefined);
+      logEvent('Session ended', 'Session ended.', activeScreen, currentIdentity.current ?? undefined);
+    };
+    window.addEventListener('pagehide', close); return () => { clearInterval(interval); window.removeEventListener('pagehide', close); };
+  }, []);
+  useEffect(() => {
+    if (previousScreen.current && previousScreen.current !== screen) {
+      const seconds = Math.max(0, Math.round((Date.now() - screenStarted.current) / 1000));
+      logEvent('Screen time', `Spent ${seconds} seconds on ${previousScreen.current.toLowerCase()}.`, previousScreen.current, identity ?? undefined);
+      logEvent('Screen viewed', `${screen} viewed.`, screen, identity ?? undefined);
+    }
+    previousScreen.current = screen; screenStarted.current = Date.now();
+  }, [screen, identity]);
+  useEffect(() => {
+    if (!hintOpen) return; const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') closeHint(); };
+    document.addEventListener('keydown', closeOnEscape); return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [hintOpen]);
+
+  function refreshEvents() { setEvents(readEvents()); }
+  function closeHint() { setHintOpen(false); logEvent('Hint popup closed', 'Helium closed the password hint.', 'Password screen'); refreshEvents(); }
+  function submit(event?: React.FormEvent) {
+    event?.preventDefault(); logEvent('Password submitted', 'A password was submitted.', 'Password screen');
+    const matchesOwner = Boolean(OWNER_PASSWORD) && password === OWNER_PASSWORD; const matchesGuest = password === GUEST_PASSWORD;
+    const attempting: Identity = matchesOwner ? 'Hydrogen' : 'Helium'; logEvent('Identity attempting access', `${attempting} attempted access.`, 'Password screen', attempting);
+    if (!matchesOwner && !matchesGuest) {
+      const attempt = failed + 1; setFailed(attempt); setError(true);
+      logEvent('Incorrect password', 'Helium submitted an incorrect password.', 'Password screen', 'Helium'); logEvent('Failed attempt', `Failed attempt number ${attempt}.`, 'Password screen', 'Helium');
+      logEvent('Failed login', 'Helium failed to log in.', 'Password screen', 'Helium'); refreshEvents(); return;
+    }
+    const who: Identity = matchesOwner ? 'Hydrogen' : 'Helium';
+    logEvent('Correct password', `${who} entered a correct password.`, 'Password screen', who); logEvent('Successful login', `${who} successfully logged in.`, 'Password screen', who);
+    logEvent('Session start', `${who} session started.`, 'Experience', who); setIdentity(who); setError(false); setScreen(who === 'Hydrogen' ? 'Owner activity log' : 'Experience'); refreshEvents();
+  }
+  function useButton(name: string) { logEvent('Button click', `${identity ?? 'Helium'} clicked ${name}.`, screen, identity ?? undefined); }
+  const onPasswordChange = (value: string) => { setPassword(value.slice(0, 9)); setError(false); };
+
+  return <main className="app-shell"><div className="star-field" aria-hidden="true">{STARS.map((star, i) => <i key={i} style={{ left: star.left, top: star.top, animationDelay: star.delay, width: star.size, height: star.size }} />)}</div><div className="grain" aria-hidden="true" />
+    {!identity ? <section className="login-content" aria-label="Access">
+      <Stars className="mark" size={22} strokeWidth={1.5} aria-hidden="true" /><h1>An interstellar dispatch</h1><p className="subtitle">Signal received</p>
+      <form onSubmit={submit} className="access-form"><div className={`password-slots${error ? ' has-error' : ''}`} role="group" aria-label="Password, nine characters">
+        {Array.from({ length: 9 }, (_, i) => <div className={`slot${password.length === i ? ' active' : ''}`} key={i} aria-hidden="true">{password[i] ? <span className="slot-dot" /> : null}</div>)}
+        <input ref={inputRef} className="password-input" type="password" value={password} onChange={event => onPasswordChange(event.target.value)} onFocus={() => logEvent('Password input focused', 'Helium focused on password input.', 'Password screen', identity ?? 'Helium')} autoComplete="current-password" inputMode="text" enterKeyHint="go" aria-label="Enter password" maxLength={9} onPaste={event => { const pasted = event.clipboardData.getData('text').slice(0, 9); event.preventDefault(); onPasswordChange(pasted); }} />
+      </div><button className="access-button" type="submit" onClick={() => useButton('Access')}>Access</button></form>
+      <button className="hint-button" type="button" aria-label="Password hint" onClick={() => { useButton('Password hint'); logEvent('Hint button clicked', 'Helium clicked the password hint button.', 'Password screen'); logEvent('Hint popup opened', 'Helium opened the password hint.', 'Password screen'); setHintOpen(true); }}><CircleHelp size={17} strokeWidth={1.5} /></button>
+      {hintOpen && <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) closeHint(); }}><div className="hint-modal" role="dialog" aria-modal="true" aria-label="Password hint"><p>{HINT}</p></div></div>}
+    </section> : <section className="post-login" key={identity}>{identity === 'Hydrogen' ? <><h1>Activity log</h1><button className="access-button export-button" onClick={() => { useButton('Download activity log'); exportEvents(); logEvent('Activity log exported', 'Hydrogen downloaded the activity log.', screen, identity); refreshEvents(); }}>Download activity-log.txt</button><div className="log-list">{events.map((entry, index) => <article className="log-entry" key={`${entry.timestamp}-${index}`}><time>{formatTime(entry.timestamp)}</time><p>{entry.description}</p></article>)}</div></> : <><h1>An interstellar dispatch</h1><p className="subtitle">Signal received</p></>}</section>}
+  </main>;
+}
+export default App;
