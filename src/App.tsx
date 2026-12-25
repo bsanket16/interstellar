@@ -41,14 +41,8 @@ function LetterPage() {
     <article className="letter-page" ref={letterRef}>
       <svg className="letter-border-light" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none" aria-hidden="true">
         <rect className="letter-border-base" x={inset} y={inset} width={width} height={height} rx={radius} />
-        <rect className="meteor-trail" x={inset} y={inset} width={width} height={height} rx={radius} strokeDasharray={`80 ${Math.max(0, perimeter - 80)}`}>
+        <rect className="meteor-stroke" x={inset} y={inset} width={width} height={height} rx={radius} strokeDasharray={`80 ${Math.max(0, perimeter - 80)}`}>
           <animate attributeName="stroke-dashoffset" from={String(perimeter)} to="0" dur="25s" calcMode="linear" repeatCount="indefinite" />
-        </rect>
-        <rect className="meteor-glow" x={inset} y={inset} width={width} height={height} rx={radius} strokeDasharray={`17 ${Math.max(0, perimeter - 17)}`}>
-          <animate attributeName="stroke-dashoffset" from={String(perimeter + 17)} to="17" dur="25s" begin="-0.04s" calcMode="linear" repeatCount="indefinite" />
-        </rect>
-        <rect className="meteor-star" x={inset} y={inset} width={width} height={height} rx={radius} strokeDasharray={`4 ${Math.max(0, perimeter - 4)}`}>
-          <animate attributeName="stroke-dashoffset" from={String(perimeter + 31)} to="31" dur="25s" begin="-0.07s" calcMode="linear" repeatCount="indefinite" />
         </rect>
       </svg>
       <h1 className="letter-title">To my helium,</h1>

@@ -21,9 +21,7 @@ h1 { margin: 0; color: #f5f5f3; font-size: clamp(2rem,8vw,3.35rem); font-weight:
 .letter-border-light { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .letter-border-light rect { fill: none; stroke-linecap: round; stroke-width: 3.5; vector-effect: non-scaling-stroke; }
 .letter-border-light .letter-border-base { stroke: rgba(255,255,255,.2); stroke-width: 1; }
-.meteor-trail { stroke: #83a966; opacity: .76; filter: drop-shadow(0 0 3px rgba(122,182,83,.55)); }
-.meteor-glow { stroke: #b4d994; stroke-width: 3px !important; opacity: .9; filter: drop-shadow(0 0 3px rgba(157,205,112,.68)); }
-.meteor-star { stroke: #f4ffe9; stroke-width: 2.4px !important; opacity: 1; filter: drop-shadow(0 0 3px rgba(201,244,119,.8)); }
+.meteor-stroke { stroke: #a4d47c; opacity: .94; filter: drop-shadow(0 0 4px rgba(145,204,101,.72)); }
 .letter-title { position: relative; margin: 0 0 28px; font-size: clamp(1.55rem, 6vw, 2rem); font-weight: 700; line-height: 1.2; letter-spacing: -.04em; text-align: left; }
 .letter-copy { position: relative; margin: 0; white-space: pre-line; font-size: clamp(.95rem, 3.5vw, 1.04rem); line-height: 1.9; }
 @media (prefers-reduced-motion: reduce) { .letter-border-light { display: none; } }
