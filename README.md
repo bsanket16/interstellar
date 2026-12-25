@@ -10,7 +10,7 @@ A small, mobile first React and TypeScript prototype for a private two identity 
 4. Run `npm run dev` and open the local URL Vite prints.
 5. Run `npm run build` to create a production build in `dist/`.
 
-The app stores activity events in browser `localStorage`; the owner can download them as `activity-log.txt` after logging in with the configured owner password. To keep a copy in a private GitHub repository, create the private repository on GitHub, initialize this folder as a Git repository, and add that repository as `origin` using the URL GitHub provides. Then download the log into this folder and run `git add activity-log.txt`, `git commit -m "Update activity log"`, and `git push -u origin main` from your terminal. No GitHub credentials are used by the website.
+The app stores activity events in browser `localStorage`; the owner can download them as `activity-log.txt` after logging in with the configured owner password. The root `activity-log.txt` is a starter file, not a live feed. To include real events, download the file from the owner screen into this folder, replacing the starter, then run `git add activity-log.txt`, `git commit -m "Update activity log"`, and `git push` from your terminal. Logs remain separate in each visitor's browser and are not collected centrally. No GitHub credentials are used by the website.
 
 ## Prototype security
 

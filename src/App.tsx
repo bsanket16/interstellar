@@ -7,6 +7,11 @@ const GUEST_PASSWORD = 'aastu1628';
 const OWNER_PASSWORD = import.meta.env.VITE_OWNER_PASSWORD;
 const HINT = 'What I call you, what Ash calls you (but mind the spelling), followed by our birthdates.';
 const STARS = Array.from({ length: 22 }, (_, i) => ({ left: `${(i * 47 + 9) % 100}%`, top: `${(i * 71 + 5) % 100}%`, delay: `${(i % 7) * -0.8}s`, size: i % 5 === 0 ? 2 : 1 }));
+const LETTER_PAGES = [
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at sem sed neque feugiat consequat. Aenean vitae purus at justo tempor varius. Donec porttitor, lectus in blandit aliquet, nibh sapien suscipit arcu, vitae gravida risus erat vel nisl.\n\nVestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Sed ut perspiciatis unde omnis iste natus error sit voluptatem. Curabitur sit amet tellus id lacus posuere interdum.\n\nMauris sed mi sed libero posuere placerat. Praesent a nunc in neque posuere pellentesque. Nulla facilisi. In hac habitasse platea dictumst.',
+  'Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Nam vitae lorem quis orci iaculis semper. Suspendisse potenti.\n\nInteger euismod, massa eget commodo dictum, justo ipsum consequat enim, at luctus arcu ligula vel erat. Quisque vitae quam quis magna convallis viverra. Proin sed tincidunt justo.\n\nDonec vulputate libero sit amet dolor luctus, sit amet suscipit tellus tempus. Etiam in diam non mi egestas tempor. Nunc ornare lectus quis lectus suscipit, vel tempus arcu consequat.',
+  'Aliquam erat volutpat. Sed posuere augue ut nibh feugiat, a elementum tortor volutpat. Vivamus cursus tristique sapien, vitae mattis lacus.\n\nUt enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam. Morbi consequat tristique velit, a lobortis justo malesuada in. Nunc consequat neque ut augue malesuada, vel ultricies urna malesuada.\n\nFinis paginae. This is placeholder copy for checking the letter layout and page spacing.'
+];
 
 function App() {
   const [password, setPassword] = useState(''); const [hintOpen, setHintOpen] = useState(false); const [identity, setIdentity] = useState<Identity | null>(null);
@@ -49,7 +54,7 @@ function App() {
     const matchesOwner = Boolean(OWNER_PASSWORD) && password === OWNER_PASSWORD; const matchesGuest = password === GUEST_PASSWORD;
     const attempting: Identity = matchesOwner ? 'Hydrogen' : 'Helium'; logEvent('Identity attempting access', `${attempting} attempted access.`, 'Password screen', attempting);
     if (!matchesOwner && !matchesGuest) {
-      const attempt = failed + 1; setFailed(attempt); setError(true);
+      const attempt = failed + 1; setFailed(attempt); setError(true); setPassword('');
       logEvent('Incorrect password', 'Helium submitted an incorrect password.', 'Password screen', 'Helium'); logEvent('Failed attempt', `Failed attempt number ${attempt}.`, 'Password screen', 'Helium');
       logEvent('Failed login', 'Helium failed to log in.', 'Password screen', 'Helium'); refreshEvents(); return;
     }
@@ -62,13 +67,13 @@ function App() {
 
   return <main className="app-shell"><div className="star-field" aria-hidden="true">{STARS.map((star, i) => <i key={i} style={{ left: star.left, top: star.top, animationDelay: star.delay, width: star.size, height: star.size }} />)}</div><div className="grain" aria-hidden="true" />
     {!identity ? <section className="login-content" aria-label="Access">
-      <Stars className="mark" size={22} strokeWidth={1.5} aria-hidden="true" /><h1>An interstellar dispatch</h1><p className="subtitle">Signal received</p>
+      <Stars className="mark" size={30} strokeWidth={1.5} aria-hidden="true" /><h1>An interstellar dispatch</h1><p className="subtitle">Signal received</p>
       <form onSubmit={submit} className="access-form"><div className={`password-slots${error ? ' has-error' : ''}`} role="group" aria-label="Password, nine characters">
         {Array.from({ length: 9 }, (_, i) => <div className={`slot${password.length === i ? ' active' : ''}`} key={i} aria-hidden="true">{password[i] ? <span className="slot-dot" /> : null}</div>)}
         <input ref={inputRef} className="password-input" type="password" value={password} onChange={event => onPasswordChange(event.target.value)} onFocus={() => logEvent('Password input focused', 'Helium focused on password input.', 'Password screen', identity ?? 'Helium')} autoComplete="current-password" inputMode="text" enterKeyHint="go" aria-label="Enter password" maxLength={9} onPaste={event => { const pasted = event.clipboardData.getData('text').slice(0, 9); event.preventDefault(); onPasswordChange(pasted); }} />
       </div><button className="access-button" type="submit" onClick={() => useButton('Access')}>Access</button></form>
       <button className="hint-button" type="button" aria-label="Password hint" onClick={() => { useButton('Password hint'); logEvent('Hint button clicked', 'Helium clicked the password hint button.', 'Password screen'); logEvent('Hint popup opened', 'Helium opened the password hint.', 'Password screen'); setHintOpen(true); }}><CircleHelp size={17} strokeWidth={1.5} /></button>
-    </section> : <section className="post-login" key={identity}>{identity === 'Hydrogen' ? <><h1>Activity log</h1><button className="access-button export-button" onClick={() => { useButton('Download activity log'); exportEvents(); logEvent('Activity log exported', 'Hydrogen downloaded the activity log.', screen, identity); refreshEvents(); }}>Download activity-log.txt</button><div className="log-list">{events.map((entry, index) => <article className="log-entry" key={`${entry.timestamp}-${index}`}><time>{formatTime(entry.timestamp)}</time><p>{entry.description}</p></article>)}</div></> : <><h1>An interstellar dispatch</h1><p className="subtitle">Signal received</p></>}</section>}
+    </section> : <section className={`post-login${identity === 'Helium' ? ' letter-experience' : ''}`} key={identity}>{identity === 'Hydrogen' ? <><h1>Activity log</h1><button className="access-button export-button" onClick={() => { useButton('Download activity log'); exportEvents(); logEvent('Activity log exported', 'Hydrogen downloaded the activity log.', screen, identity); refreshEvents(); }}>Download activity-log.txt</button><div className="log-list">{events.map((entry, index) => <article className="log-entry" key={`${entry.timestamp}-${index}`}><time>{formatTime(entry.timestamp)}</time><p>{entry.description}</p></article>)}</div></> : <><h1>An interstellar dispatch</h1><p className="subtitle">Signal received</p><div className="letter-stack">{LETTER_PAGES.map((page, index) => <article className="letter-page" key={index}><span className="page-number">{String(index + 1).padStart(2, '0')} / 03</span><p>{page}</p></article>)}</div></>}</section>}
     {hintOpen && createPortal(<div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) closeHint(); }}><div className="hint-modal" role="dialog" aria-modal="true" aria-label="Password hint"><button className="modal-close" type="button" aria-label="Close hint" onClick={closeHint}><X size={17} strokeWidth={1.6} /></button><p>{HINT}</p></div></div>, document.body)}
   </main>;
 }

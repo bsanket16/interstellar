@@ -16,3 +16,10 @@ h1 { margin: 0; color: #f5f5f3; font-size: clamp(2rem,8vw,3.35rem); font-weight:
 @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(-7px); } } @keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } } @keyframes fade { from { opacity: 0; } to { opacity: 1; } } @keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: .68; } } @keyframes drift { from { transform: translate3d(-2%,0,0) scale(1); } to { transform: translate3d(2%,-2%,0) scale(1.08); } }
 @media (max-width:380px) { .login-content { width: 100%; } .slot { border-radius: 7px; } .subtitle { margin-bottom: 30px; } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+.letter-experience { max-height: none; overflow: visible; width: min(100%, 620px); }
+.letter-experience h1 { margin-bottom: 0; }
+.letter-experience > .subtitle { margin: 12px 0 28px; }
+.letter-stack { display: grid; gap: 20px; padding-bottom: 24px; }
+.letter-page { min-height: 560px; padding: clamp(25px, 7vw, 54px); border: 1px solid rgba(255,255,255,.08); border-radius: 5px; background: #ecebe5; color: #292a25; box-shadow: 0 16px 42px rgba(0,0,0,.18); }
+.page-number { display: block; margin-bottom: 42px; color: #77786f; font-size: .72rem; letter-spacing: .12em; }
+.letter-page p { margin: 0; white-space: pre-line; font-size: clamp(.95rem, 3.5vw, 1.04rem); line-height: 1.9; }
