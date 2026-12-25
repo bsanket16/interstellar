@@ -5,6 +5,7 @@ import { exportEvents, formatTime, getSessionId, logEvent, readEvents, type Acti
 
 const GUEST_PASSWORD = 'aastu1628';
 const OWNER_PASSWORD = import.meta.env.VITE_OWNER_PASSWORD;
+const MUSIC_TRACK = new URL('./100 Words - Prateek Kuhad (Karaoke Version) [oOl8oOmkShs].mp3', import.meta.url).href;
 const HINT = 'What I call you, what Ash calls you (but mind the spelling), followed by our birthdates.';
 const STARS = Array.from({ length: 22 }, (_, i) => ({ left: `${(i * 47 + 9) % 100}%`, top: `${(i * 71 + 5) % 100}%`, delay: `${(i % 7) * -0.8}s`, size: i % 5 === 0 ? 2 : 1 }));
 const LETTER_DEMO_PAGES = [
@@ -56,7 +57,7 @@ function LetterPage() {
 function App() {
   const [password, setPassword] = useState(''); const [hintOpen, setHintOpen] = useState(false); const [identity, setIdentity] = useState<Identity | null>(null);
   const [events, setEvents] = useState<ActivityEvent[]>([]); const [failed, setFailed] = useState(0); const [error, setError] = useState(false); const [screen, setScreen] = useState('Password screen');
-  const previousScreen = useRef(''); const screenStarted = useRef(Date.now()); const inputRef = useRef<HTMLInputElement>(null);
+  const previousScreen = useRef(''); const screenStarted = useRef(Date.now()); const inputRef = useRef<HTMLInputElement>(null); const audioRef = useRef<HTMLAudioElement>(null);
   const currentScreen = useRef(screen); const currentIdentity = useRef(identity);
   currentScreen.current = screen; currentIdentity.current = identity;
 
@@ -101,11 +102,16 @@ function App() {
     const who: Identity = matchesOwner ? 'Hydrogen' : 'Helium';
     logEvent('Correct password', `${who} entered a correct password.`, 'Password screen', who); logEvent('Successful login', `${who} successfully logged in.`, 'Password screen', who);
     logEvent('Session start', `${who} session started.`, 'Experience', who); setIdentity(who); setError(false); setScreen(who === 'Hydrogen' ? 'Owner activity log' : 'Experience'); refreshEvents();
+    const audio = audioRef.current;
+    if (audio) {
+      audio.volume = 0.35;
+      void audio.play().catch(() => logEvent('Audio playback blocked', 'The browser could not start background audio.', 'Experience', who));
+    }
   }
   function useButton(name: string) { logEvent('Button click', `${identity ?? 'Helium'} clicked ${name}.`, screen, identity ?? undefined); }
   const onPasswordChange = (value: string) => { setPassword(value.slice(0, 9)); setError(false); };
 
-  return <main className="app-shell"><div className="star-field" aria-hidden="true">{STARS.map((star, i) => <i key={i} style={{ left: star.left, top: star.top, animationDelay: star.delay, width: star.size, height: star.size }} />)}</div><div className="grain" aria-hidden="true" />
+  return <main className="app-shell"><audio ref={audioRef} src={MUSIC_TRACK} loop preload="auto" playsInline aria-hidden="true" /><div className="star-field" aria-hidden="true">{STARS.map((star, i) => <i key={i} style={{ left: star.left, top: star.top, animationDelay: star.delay, width: star.size, height: star.size }} />)}</div><div className="grain" aria-hidden="true" />
     {!identity ? <section className="login-content" aria-label="Access">
       <Stars className="mark" size={30} strokeWidth={1.5} aria-hidden="true" /><h1>An interstellar dispatch</h1><p className="subtitle">Signal received</p>
       <form onSubmit={submit} className="access-form"><div className={`password-slots${error ? ' has-error' : ''}`} role="group" aria-label="Password, nine characters">
