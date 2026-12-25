@@ -36,17 +36,19 @@ function LetterPage() {
   const width = Math.max(1, size.width - inset * 2);
   const height = Math.max(1, size.height - inset * 2);
   const perimeter = 2 * (width + height - 4 * radius) + 2 * Math.PI * radius;
-  const scaledDash = (pixels: number) => (pixels / perimeter) * 1000;
-  const trailDash = scaledDash(35);
-  const glowDash = scaledDash(13);
-  const starDash = scaledDash(3);
 
   return <section className="post-login letter-experience">
     <article className="letter-page" ref={letterRef}>
       <svg className="letter-border-light" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none" aria-hidden="true">
-        <rect className="meteor-trail" x={inset} y={inset} width={width} height={height} rx={radius} pathLength="1000" style={{ strokeDasharray: `${trailDash} ${1000 - trailDash}` }} />
-        <rect className="meteor-glow" x={inset} y={inset} width={width} height={height} rx={radius} pathLength="1000" style={{ strokeDasharray: `${glowDash} ${1000 - glowDash}` }} />
-        <rect className="meteor-star" x={inset} y={inset} width={width} height={height} rx={radius} pathLength="1000" style={{ strokeDasharray: `${starDash} ${1000 - starDash}` }} />
+        <rect className="meteor-trail" x={inset} y={inset} width={width} height={height} rx={radius} strokeDasharray={`35 ${Math.max(0, perimeter - 35)}`}>
+          <animate attributeName="stroke-dashoffset" from={String(perimeter)} to="0" dur="14s" calcMode="linear" repeatCount="indefinite" />
+        </rect>
+        <rect className="meteor-glow" x={inset} y={inset} width={width} height={height} rx={radius} strokeDasharray={`17 ${Math.max(0, perimeter - 17)}`}>
+          <animate attributeName="stroke-dashoffset" from={String(perimeter + 17)} to="17" dur="14s" begin="-0.04s" calcMode="linear" repeatCount="indefinite" />
+        </rect>
+        <rect className="meteor-star" x={inset} y={inset} width={width} height={height} rx={radius} strokeDasharray={`4 ${Math.max(0, perimeter - 4)}`}>
+          <animate attributeName="stroke-dashoffset" from={String(perimeter + 31)} to="31" dur="14s" begin="-0.07s" calcMode="linear" repeatCount="indefinite" />
+        </rect>
       </svg>
       <h1 className="letter-title">To my helium,</h1>
       <p className="letter-copy">{LETTER_DEMO_PAGES.join('\n\n')}</p>
