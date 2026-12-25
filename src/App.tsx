@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { CircleHelp, Stars } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { CircleHelp, Stars, X } from 'lucide-react';
 import { exportEvents, formatTime, getSessionId, logEvent, readEvents, type ActivityEvent, type Identity } from './services/activityLog';
 
 const GUEST_PASSWORD = 'aastu1628';
@@ -67,8 +68,8 @@ function App() {
         <input ref={inputRef} className="password-input" type="password" value={password} onChange={event => onPasswordChange(event.target.value)} onFocus={() => logEvent('Password input focused', 'Helium focused on password input.', 'Password screen', identity ?? 'Helium')} autoComplete="current-password" inputMode="text" enterKeyHint="go" aria-label="Enter password" maxLength={9} onPaste={event => { const pasted = event.clipboardData.getData('text').slice(0, 9); event.preventDefault(); onPasswordChange(pasted); }} />
       </div><button className="access-button" type="submit" onClick={() => useButton('Access')}>Access</button></form>
       <button className="hint-button" type="button" aria-label="Password hint" onClick={() => { useButton('Password hint'); logEvent('Hint button clicked', 'Helium clicked the password hint button.', 'Password screen'); logEvent('Hint popup opened', 'Helium opened the password hint.', 'Password screen'); setHintOpen(true); }}><CircleHelp size={17} strokeWidth={1.5} /></button>
-      {hintOpen && <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) closeHint(); }}><div className="hint-modal" role="dialog" aria-modal="true" aria-label="Password hint"><p>{HINT}</p></div></div>}
     </section> : <section className="post-login" key={identity}>{identity === 'Hydrogen' ? <><h1>Activity log</h1><button className="access-button export-button" onClick={() => { useButton('Download activity log'); exportEvents(); logEvent('Activity log exported', 'Hydrogen downloaded the activity log.', screen, identity); refreshEvents(); }}>Download activity-log.txt</button><div className="log-list">{events.map((entry, index) => <article className="log-entry" key={`${entry.timestamp}-${index}`}><time>{formatTime(entry.timestamp)}</time><p>{entry.description}</p></article>)}</div></> : <><h1>An interstellar dispatch</h1><p className="subtitle">Signal received</p></>}</section>}
+    {hintOpen && createPortal(<div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) closeHint(); }}><div className="hint-modal" role="dialog" aria-modal="true" aria-label="Password hint"><button className="modal-close" type="button" aria-label="Close hint" onClick={closeHint}><X size={17} strokeWidth={1.6} /></button><p>{HINT}</p></div></div>, document.body)}
   </main>;
 }
 export default App;
