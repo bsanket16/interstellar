@@ -7,6 +7,11 @@ const GUEST_PASSWORD = 'aastu1628';
 const OWNER_PASSWORD = import.meta.env.VITE_OWNER_PASSWORD;
 const HINT = 'What I call you, what Ash calls you (but mind the spelling), followed by our birthdates.';
 const STARS = Array.from({ length: 22 }, (_, i) => ({ left: `${(i * 47 + 9) % 100}%`, top: `${(i * 71 + 5) % 100}%`, delay: `${(i % 7) * -0.8}s`, size: i % 5 === 0 ? 2 : 1 }));
+const LETTER_DEMO_PAGES = [
+  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at sem sed neque feugiat consequat. Aenean vitae purus at justo tempor varius. Donec porttitor, lectus in blandit aliquet, nibh sapien suscipit arcu, vitae gravida risus erat vel nisl. Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; sed ut perspiciatis unde omnis iste natus error sit voluptatem. Curabitur sit amet tellus id lacus posuere interdum. Mauris sed mi sed libero posuere placerat. Praesent a nunc in neque posuere pellentesque. Nulla facilisi. In hac habitasse platea dictumst.\n\nPellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Nam vitae lorem quis orci iaculis semper. Suspendisse potenti. Integer euismod, massa eget commodo dictum, justo ipsum consequat enim, at luctus arcu ligula vel erat. Quisque vitae quam quis magna convallis viverra. Proin sed tincidunt justo. Donec vulputate libero sit amet dolor luctus, sit amet suscipit tellus tempus. Etiam in diam non mi egestas tempor. Nunc ornare lectus quis lectus suscipit, vel tempus arcu consequat.',
+  'Aliquam erat volutpat. Sed posuere augue ut nibh feugiat, a elementum tortor volutpat. Vivamus cursus tristique sapien, vitae mattis lacus. Ut enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam. Morbi consequat tristique velit, a lobortis justo malesuada in. Nunc consequat neque ut augue malesuada, vel ultricies urna malesuada.\n\nInteger at sem sed neque feugiat consequat. Aenean vitae purus at justo tempor varius. Donec porttitor, lectus in blandit aliquet, nibh sapien suscipit arcu, vitae gravida risus erat vel nisl. Quisque vitae quam quis magna convallis viverra. Proin sed tincidunt justo. Suspendisse potenti. Nulla facilisi. In hac habitasse platea dictumst.\n\nPraesent a nunc in neque posuere pellentesque. Donec vulputate libero sit amet dolor luctus, sit amet suscipit tellus tempus. Etiam in diam non mi egestas tempor. Nam vitae lorem quis orci iaculis semper. Nunc ornare lectus quis lectus suscipit, vel tempus arcu consequat.',
+  'Vestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; sed ut perspiciatis unde omnis iste natus error sit voluptatem. Curabitur sit amet tellus id lacus posuere interdum. Mauris sed mi sed libero posuere placerat.\n\nPellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Integer euismod, massa eget commodo dictum, justo ipsum consequat enim, at luctus arcu ligula vel erat. Aliquam erat volutpat. Sed posuere augue ut nibh feugiat, a elementum tortor volutpat.\n\nVivamus cursus tristique sapien, vitae mattis lacus. Morbi consequat tristique velit, a lobortis justo malesuada in. Nunc consequat neque ut augue malesuada, vel ultricies urna malesuada. Nulla facilisi. In hac habitasse platea dictumst.'
+];
 
 function LetterPage() {
   const letterRef = useRef<HTMLElement>(null);
@@ -29,15 +34,21 @@ function LetterPage() {
   const radius = 4.25;
   const width = Math.max(1, size.width - inset * 2);
   const height = Math.max(1, size.height - inset * 2);
+  const perimeter = 2 * (width + height - 4 * radius) + 2 * Math.PI * radius;
+  const scaledDash = (pixels: number) => (pixels / perimeter) * 1000;
+  const trailDash = scaledDash(35);
+  const glowDash = scaledDash(13);
+  const starDash = scaledDash(3);
 
   return <section className="post-login letter-experience">
     <article className="letter-page" ref={letterRef}>
       <svg className="letter-border-light" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none" aria-hidden="true">
-        <rect className="meteor-trail" x={inset} y={inset} width={width} height={height} rx={radius} pathLength="1000" />
-        <rect className="meteor-glow" x={inset} y={inset} width={width} height={height} rx={radius} pathLength="1000" />
-        <rect className="meteor-star" x={inset} y={inset} width={width} height={height} rx={radius} pathLength="1000" />
+        <rect className="meteor-trail" x={inset} y={inset} width={width} height={height} rx={radius} pathLength="1000" style={{ strokeDasharray: `${trailDash} ${1000 - trailDash}` }} />
+        <rect className="meteor-glow" x={inset} y={inset} width={width} height={height} rx={radius} pathLength="1000" style={{ strokeDasharray: `${glowDash} ${1000 - glowDash}` }} />
+        <rect className="meteor-star" x={inset} y={inset} width={width} height={height} rx={radius} pathLength="1000" style={{ strokeDasharray: `${starDash} ${1000 - starDash}` }} />
       </svg>
       <h1 className="letter-title">To my helium,</h1>
+      <p className="letter-copy">{LETTER_DEMO_PAGES.join('\n\n')}</p>
     </article>
   </section>;
 }
