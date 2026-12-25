@@ -41,8 +41,8 @@ function LetterPage() {
     <article className="letter-page" ref={letterRef}>
       <svg className="letter-border-light" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none" aria-hidden="true">
         <rect className="letter-border-base" x={inset} y={inset} width={width} height={height} rx={radius} />
-        <rect className="meteor-stroke" x={inset} y={inset} width={width} height={height} rx={radius} strokeDasharray={`80 ${Math.max(0, perimeter - 80)}`}>
-          <animate attributeName="stroke-dashoffset" from={String(perimeter)} to="0" dur="25s" calcMode="linear" repeatCount="indefinite" />
+        <rect className="meteor-stroke" x={inset} y={inset} width={width} height={height} rx={radius} strokeDasharray={`140 ${Math.max(0, perimeter - 140)}`}>
+          <animate attributeName="stroke-dashoffset" from={String(perimeter)} to="0" dur="20s" calcMode="linear" repeatCount="indefinite" />
         </rect>
       </svg>
       <h1 className="letter-title">To my helium,</h1>
