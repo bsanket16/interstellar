@@ -40,7 +40,7 @@ function LetterPage() {
   return <section className="post-login letter-experience">
     <article className="letter-page" ref={letterRef}>
       <svg className="letter-border-light" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none" aria-hidden="true">
-        <rect className="meteor-trail" x={inset} y={inset} width={width} height={height} rx={radius} strokeDasharray={`35 ${Math.max(0, perimeter - 35)}`}>
+        <rect className="meteor-trail" x={inset} y={inset} width={width} height={height} rx={radius} strokeDasharray={`80 ${Math.max(0, perimeter - 80)}`}>
           <animate attributeName="stroke-dashoffset" from={String(perimeter)} to="0" dur="14s" calcMode="linear" repeatCount="indefinite" />
         </rect>
         <rect className="meteor-glow" x={inset} y={inset} width={width} height={height} rx={radius} strokeDasharray={`17 ${Math.max(0, perimeter - 17)}`}>
