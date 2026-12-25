@@ -19,7 +19,5 @@ h1 { margin: 0; color: #f5f5f3; font-size: clamp(2rem,8vw,3.35rem); font-weight:
 .letter-experience { max-height: none; overflow: visible; width: min(100%, 620px); }
 .letter-experience h1 { margin-bottom: 0; }
 .letter-experience > .subtitle { margin: 12px 0 28px; }
-.letter-stack { display: grid; gap: 20px; padding-bottom: 24px; }
-.letter-page { min-height: 560px; padding: clamp(25px, 7vw, 54px); border: 1px solid rgba(255,255,255,.08); border-radius: 5px; background: #ecebe5; color: #292a25; box-shadow: 0 16px 42px rgba(0,0,0,.18); }
-.page-number { display: block; margin-bottom: 42px; color: #77786f; font-size: .72rem; letter-spacing: .12em; }
+.letter-page { padding: clamp(25px, 7vw, 54px); border: 1px solid rgba(255,255,255,.2); border-radius: 5px; background: transparent; color: #deded9; }
 .letter-page p { margin: 0; white-space: pre-line; font-size: clamp(.95rem, 3.5vw, 1.04rem); line-height: 1.9; }
