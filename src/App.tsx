@@ -7,11 +7,40 @@ const GUEST_PASSWORD = 'aastu1628';
 const OWNER_PASSWORD = import.meta.env.VITE_OWNER_PASSWORD;
 const HINT = 'What I call you, what Ash calls you (but mind the spelling), followed by our birthdates.';
 const STARS = Array.from({ length: 22 }, (_, i) => ({ left: `${(i * 47 + 9) % 100}%`, top: `${(i * 71 + 5) % 100}%`, delay: `${(i % 7) * -0.8}s`, size: i % 5 === 0 ? 2 : 1 }));
-const LETTER_PAGES = [
-  'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer at sem sed neque feugiat consequat. Aenean vitae purus at justo tempor varius. Donec porttitor, lectus in blandit aliquet, nibh sapien suscipit arcu, vitae gravida risus erat vel nisl.\n\nVestibulum ante ipsum primis in faucibus orci luctus et ultrices posuere cubilia curae; Sed ut perspiciatis unde omnis iste natus error sit voluptatem. Curabitur sit amet tellus id lacus posuere interdum.\n\nMauris sed mi sed libero posuere placerat. Praesent a nunc in neque posuere pellentesque. Nulla facilisi. In hac habitasse platea dictumst.',
-  'Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Nam vitae lorem quis orci iaculis semper. Suspendisse potenti.\n\nInteger euismod, massa eget commodo dictum, justo ipsum consequat enim, at luctus arcu ligula vel erat. Quisque vitae quam quis magna convallis viverra. Proin sed tincidunt justo.\n\nDonec vulputate libero sit amet dolor luctus, sit amet suscipit tellus tempus. Etiam in diam non mi egestas tempor. Nunc ornare lectus quis lectus suscipit, vel tempus arcu consequat.',
-  'Aliquam erat volutpat. Sed posuere augue ut nibh feugiat, a elementum tortor volutpat. Vivamus cursus tristique sapien, vitae mattis lacus.\n\nUt enim ad minima veniam, quis nostrum exercitationem ullam corporis suscipit laboriosam. Morbi consequat tristique velit, a lobortis justo malesuada in. Nunc consequat neque ut augue malesuada, vel ultricies urna malesuada.\n\nFinis paginae. This is placeholder copy for checking the letter layout and page spacing.'
-];
+
+function LetterPage() {
+  const letterRef = useRef<HTMLElement>(null);
+  const [size, setSize] = useState({ width: 1, height: 1 });
+
+  useEffect(() => {
+    const element = letterRef.current;
+    if (!element) return;
+    const updateSize = () => {
+      const rect = element.getBoundingClientRect();
+      setSize({ width: Math.max(1, rect.width), height: Math.max(1, rect.height) });
+    };
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const inset = 0.75;
+  const radius = 4.25;
+  const width = Math.max(1, size.width - inset * 2);
+  const height = Math.max(1, size.height - inset * 2);
+
+  return <section className="post-login letter-experience">
+    <article className="letter-page" ref={letterRef}>
+      <svg className="letter-border-light" viewBox={`0 0 ${size.width} ${size.height}`} preserveAspectRatio="none" aria-hidden="true">
+        <rect className="meteor-trail" x={inset} y={inset} width={width} height={height} rx={radius} pathLength="1000" />
+        <rect className="meteor-glow" x={inset} y={inset} width={width} height={height} rx={radius} pathLength="1000" />
+        <rect className="meteor-star" x={inset} y={inset} width={width} height={height} rx={radius} pathLength="1000" />
+      </svg>
+      <h1 className="letter-title">To my helium,</h1>
+    </article>
+  </section>;
+}
 
 function App() {
   const [password, setPassword] = useState(''); const [hintOpen, setHintOpen] = useState(false); const [identity, setIdentity] = useState<Identity | null>(null);
@@ -73,7 +102,7 @@ function App() {
         <input ref={inputRef} className="password-input" type="password" value={password} onChange={event => onPasswordChange(event.target.value)} onFocus={() => logEvent('Password input focused', 'Helium focused on password input.', 'Password screen', identity ?? 'Helium')} autoComplete="current-password" inputMode="text" enterKeyHint="go" aria-label="Enter password" maxLength={9} onPaste={event => { const pasted = event.clipboardData.getData('text').slice(0, 9); event.preventDefault(); onPasswordChange(pasted); }} />
       </div><button className="access-button" type="submit" onClick={() => useButton('Access')}>Access</button></form>
       <button className="hint-button" type="button" aria-label="Password hint" onClick={() => { useButton('Password hint'); logEvent('Hint button clicked', 'Helium clicked the password hint button.', 'Password screen'); logEvent('Hint popup opened', 'Helium opened the password hint.', 'Password screen'); setHintOpen(true); }}><CircleHelp size={17} strokeWidth={1.5} /></button>
-    </section> : <section className={`post-login${identity === 'Helium' ? ' letter-experience' : ''}`} key={identity}>{identity === 'Hydrogen' ? <><h1>Activity log</h1><button className="access-button export-button" onClick={() => { useButton('Download activity log'); exportEvents(); logEvent('Activity log exported', 'Hydrogen downloaded the activity log.', screen, identity); refreshEvents(); }}>Download activity-log.txt</button><div className="log-list">{events.map((entry, index) => <article className="log-entry" key={`${entry.timestamp}-${index}`}><time>{formatTime(entry.timestamp)}</time><p>{entry.description}</p></article>)}</div></> : <article className="letter-page"><h1 className="letter-title">To my helium</h1><p>{LETTER_PAGES.join('\n\n')}</p></article>}</section>}
+    </section> : identity === 'Hydrogen' ? <section className="post-login" key={identity}><h1>Activity log</h1><button className="access-button export-button" onClick={() => { useButton('Download activity log'); exportEvents(); logEvent('Activity log exported', 'Hydrogen downloaded the activity log.', screen, identity); refreshEvents(); }}>Download activity-log.txt</button><div className="log-list">{events.map((entry, index) => <article className="log-entry" key={`${entry.timestamp}-${index}`}><time>{formatTime(entry.timestamp)}</time><p>{entry.description}</p></article>)}</div></section> : <LetterPage />}
     {hintOpen && createPortal(<div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) closeHint(); }}><div className="hint-modal" role="dialog" aria-modal="true" aria-label="Password hint"><button className="modal-close" type="button" aria-label="Close hint" onClick={closeHint}><X size={17} strokeWidth={1.6} /></button><p>{HINT}</p></div></div>, document.body)}
   </main>;
 }
