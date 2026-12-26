@@ -1,24 +1,38 @@
-export type Identity = 'Hydrogen' | 'Helium';
-export type ActivityEvent = { timestamp: string; event: string; description: string; identity?: Identity; sessionId: string; screen: string };
-const LOG_KEY = 'interstellar.activity.v1';
-const SESSION_KEY = 'interstellar.session.v1';
-const makeId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+import { supabase } from './supabaseClient';
 
-export function getSessionId(): string {
-  try { let id = sessionStorage.getItem(SESSION_KEY); if (!id) { id = makeId(); sessionStorage.setItem(SESSION_KEY, id); } return id; }
-  catch { return 'session-unavailable'; }
+export type Identity = 'Hydrogen' | 'Helium';
+export type PasswordAttempt = {
+  id: string;
+  attemptedAt: string;
+  successful: boolean;
+  identity: Identity | null;
+};
+
+export async function logPasswordAttempt(successful: boolean, identity: Identity | null = null) {
+  if (!supabase) return;
+  const { error } = await supabase.from('password_attempts').insert({
+    successful,
+    identity: successful ? identity : null
+  });
+  if (error) console.error('Could not save password attempt.', error.message);
 }
-export function readEvents(): ActivityEvent[] {
-  try { const value = localStorage.getItem(LOG_KEY); return value ? JSON.parse(value) as ActivityEvent[] : []; } catch { return []; }
+
+export async function readPasswordAttempts(): Promise<PasswordAttempt[]> {
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('password_attempts')
+    .select('id, attempted_at, successful, identity')
+    .order('attempted_at', { ascending: false })
+    .limit(500);
+  if (error) throw error;
+  return (data ?? []).map(row => ({
+    id: row.id,
+    attemptedAt: row.attempted_at,
+    successful: row.successful,
+    identity: row.identity === 'Hydrogen' || row.identity === 'Helium' ? row.identity : null
+  }));
 }
-export function logEvent(event: string, description: string, screen: string, identity?: Identity) {
-  const entry: ActivityEvent = { timestamp: new Date().toISOString(), event, description, identity, sessionId: getSessionId(), screen };
-  try { localStorage.setItem(LOG_KEY, JSON.stringify([...readEvents(), entry])); } catch { /* Storage may be disabled or full. */ }
-  return entry;
-}
-export function formatTime(value: string) { return new Date(value).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }
-export function exportEvents() {
-  const lines = readEvents().map(item => `[${formatTime(item.timestamp)}] ${item.description}`);
-  const blob = new Blob([`INTERSTELLAR DISPATCH - ACTIVITY LOG\n\n${lines.join('\n')}\n`], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob); const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'activity-log.txt'; anchor.click(); URL.revokeObjectURL(url);
+
+export function formatTime(value: string) {
+  return new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'medium' });
 }

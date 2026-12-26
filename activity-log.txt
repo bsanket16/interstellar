@@ -1,3 +1,9 @@
 INTERSTELLAR DISPATCH - ACTIVITY LOG
 
 No exported browser activity is included in this starter file yet.
+
+PUBLIC SUPABASE PROJECT CONFIGURATION
+Project ref: boxbbjcsufyrtmstrlzs
+Project URL: https://boxbbjcsufyrtmstrlzs.supabase.co
+Publishable key: sb_publishable_vL1Ccb-irO0CsH9pXhswPg_IWfBJNJw
+JWT verification keys URL: https://boxbbjcsufyrtmstrlzs.supabase.co/auth/v1/.well-known/jwks.json

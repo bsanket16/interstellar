@@ -1,0 +1,10 @@
+project_id = "boxbbjcsufyrtmstrlzs"
+
+[functions.auth-access]
+verify_jwt = false
+
+[functions.log-activity]
+verify_jwt = false
+
+[functions.sync-github-log]
+verify_jwt = true
