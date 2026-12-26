@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CircleHelp, Stars, X } from 'lucide-react';
-import { formatTime, logPasswordAttempt, readPasswordAttempts, type Identity, type PasswordAttempt } from './services/activityLog';
+import { logPasswordAttempt } from './services/activityLog';
 import { LetterContent } from './components/LetterContent';
-import { authenticateAccess, restoreIdentity } from './services/auth';
+import { authenticateAccess, type Identity } from './services/auth';
 
 const MUSIC_TRACK = new URL('./100 Words - Prateek Kuhad (Karaoke Version) [oOl8oOmkShs].mp3', import.meta.url).href;
 const HINT = 'What I call you, what Ash calls you (but mind the spelling), followed by our birthdates.';
@@ -48,44 +48,28 @@ function LetterPage() {
 
 function App() {
   const [password, setPassword] = useState(''); const [hintOpen, setHintOpen] = useState(false); const [identity, setIdentity] = useState<Identity | null>(null);
-  const [events, setEvents] = useState<PasswordAttempt[]>([]); const [error, setError] = useState(false); const [errorMessage, setErrorMessage] = useState(''); const [authPending, setAuthPending] = useState(false);
+  const [error, setError] = useState(false); const [authPending, setAuthPending] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null); const audioRef = useRef<HTMLAudioElement>(null);
 
-  useEffect(() => {
-    void restoreIdentity().then(restored => {
-      if (restored) setIdentity(restored);
-      if (restored === 'Hydrogen') void refreshEvents();
-    }).catch(() => undefined);
-  }, []);
   useEffect(() => {
     if (!hintOpen) return; const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape') closeHint(); };
     document.addEventListener('keydown', closeOnEscape); return () => document.removeEventListener('keydown', closeOnEscape);
   }, [hintOpen]);
 
-  async function refreshEvents() {
-    try { setEvents(await readPasswordAttempts()); } catch (cause) { console.error('Could not load password attempts.', cause); }
-  }
   function closeHint() { setHintOpen(false); }
   async function submit(event?: React.FormEvent) {
     event?.preventDefault();
     if (authPending) return;
-    setAuthPending(true); setError(false); setErrorMessage('');
-    try {
-      const who = await authenticateAccess(password);
-      if (!who) {
-        void logPasswordAttempt(false);
-        setError(true); setPassword(''); setErrorMessage('');
-        return;
-      }
-      void logPasswordAttempt(true, who);
-      setIdentity(who); setError(false);
-      if (who === 'Hydrogen') void refreshEvents();
-      const audio = audioRef.current;
-      if (audio) { audio.volume = 0.35; void audio.play().catch(() => undefined); }
-    } catch (cause) {
-      void logPasswordAttempt(false);
-      setError(true); setErrorMessage(cause instanceof Error ? cause.message : 'Authentication could not be completed.');
-    } finally { setAuthPending(false); }
+    setAuthPending(true); setError(false);
+    const who = authenticateAccess(password);
+    void logPasswordAttempt(password, Boolean(who));
+    if (!who) {
+      setError(true); setPassword(''); setAuthPending(false);
+      return;
+    }
+    setIdentity(who); setError(false); setAuthPending(false);
+    const audio = audioRef.current;
+    if (audio) { audio.volume = 0.35; void audio.play().catch(() => undefined); }
   }
   const onPasswordChange = (value: string) => { setPassword(value.slice(0, 9)); setError(false); };
 
@@ -95,9 +79,9 @@ function App() {
       <form onSubmit={submit} className="access-form"><div className={`password-slots${error ? ' has-error' : ''}`} role="group" aria-label="Password, nine characters">
         {Array.from({ length: 9 }, (_, i) => <div className={`slot${password.length === i ? ' active' : ''}`} key={i} aria-hidden="true">{password[i] ? <span className="slot-dot" /> : null}</div>)}
         <input ref={inputRef} className="password-input" type="password" value={password} onChange={event => onPasswordChange(event.target.value)} autoComplete="current-password" inputMode="text" enterKeyHint="go" aria-label="Enter password" maxLength={9} onPaste={event => { const pasted = event.clipboardData.getData('text').slice(0, 9); event.preventDefault(); onPasswordChange(pasted); }} />
-      </div><button className="access-button" type="submit" disabled={authPending}>{authPending ? 'Connecting' : 'Access'}</button>{errorMessage && <p className="auth-error" role="status">{errorMessage}</p>}</form>
+      </div><button className="access-button" type="submit" disabled={authPending}>{authPending ? 'Checking' : 'Access'}</button></form>
       <button className="hint-button" type="button" aria-label="Password hint" onClick={() => setHintOpen(true)}><CircleHelp size={17} strokeWidth={1.5} /></button>
-    </section> : identity === 'Hydrogen' ? <section className="post-login" key={identity}><h1>Password attempts</h1><div className="log-list">{events.map(entry => <article className="log-entry" key={entry.id}><time>{formatTime(entry.attemptedAt)}</time><p>{entry.successful ? `Successful login${entry.identity ? ` as ${entry.identity}` : ''}` : 'Incorrect password'}</p></article>)}</div></section> : <LetterPage />}
+    </section> : <LetterPage />}
     {hintOpen && createPortal(<div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) closeHint(); }}><div className="hint-modal" role="dialog" aria-modal="true" aria-label="Password hint"><button className="modal-close" type="button" aria-label="Close hint" onClick={closeHint}><X size={17} strokeWidth={1.6} /></button><p>{HINT}</p></div></div>, document.body)}
   </main>;
 }
