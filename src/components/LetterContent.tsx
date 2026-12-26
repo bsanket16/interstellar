@@ -1,8 +1,6 @@
 export function LetterContent() {
   return <div className="letter-content">
-    <p>Here I am.</p>
-
-    <p>Honestly, I don’t know where to begin. I’m not very good at putting all these feelings into words, but here I am, trying anyway.</p>
+    <p>Here I am. Honestly, I don’t know where to begin. I’m not very good at putting all these feelings into words, but here I am, trying anyway.</p>
 
     <p>I wanna start by telling you something: the time we’ve spent together has been the best time of my life. I think the last time I was genuinely happy was when I was with you. The vibe we shared, the comfort, the madness, the conversations everything just felt right. And I really, really miss that part of my life.</p>
 
@@ -17,8 +15,6 @@ export function LetterContent() {
     <p>I wanted to share so many memes with you and hear your take on them. I still watch Kevin Langue while having lunch, and it reminds me of you. And I’m curious do you watch those German Shepherd educational videos? He’s uploaded a few good ones!</p>
 
     <p>I also wanted to tell you that I’ve changed my goal. I wanna share it with you because, if you remember, I once wanted to have a net worth of 100 crores. But now I wanna cross tadban tadban tadap ke mara, let ke mara, aarbo, kharbo, million, trillion, ghop ghop dollars 💸</p>
-
-    <p>That’s the new goal. Obviously. 😂</p>
 
     <p>I’m sorry for this one. I’ve completely lost it. Pagal zaloy mi, but hey, I am AASTHA APPROVED. 🤷🏻‍♂️</p>
 
@@ -92,7 +88,7 @@ export function LetterContent() {
       <p>I wanna add to this:</p>
       <p className="poem-lines">And even if we drift, branch out beneath different skies,<br />May we find our way back to where our universe lies.</p>
       <p className="poem-emphasis"><em>— The universe remembers 💫</em></p>
-      <p className="letter-signoff"><strong>Hydrogen 🫪</strong></p>
+      <p className="letter-signoff"><strong>Hydrogen</strong></p>
     </section>
   </div>;
 }
