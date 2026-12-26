@@ -1,6 +1,6 @@
 export function LetterContent() {
   return <div className="letter-content">
-    <p>Here I am. Honestly, I don’t know where to begin. I’m not very good at putting all these feelings into words, but here I am, trying anyway.</p>
+    <p>Here I am. I don’t know where to begin. I’m not very good at putting all these feelings into words, but here I am, trying anyway.</p>
 
     <p>I wanna start by telling you something: the time we’ve spent together has been the best time of my life. I think the last time I was genuinely happy was when I was with you. The vibe we shared, the comfort, the madness, the conversations everything just felt right. And I really, really miss that part of my life.</p>
 
@@ -83,12 +83,12 @@ export function LetterContent() {
       <div className="poem-lines">
         <p><em>And I promise<br />If the Universe is kind and if there is next time,<br />I will find you sooner, before the wrong time<br />can steal us away again.</em></p>
         <p><em>And maybe then<br />Hydrogen and Helium<br />will not only dream of a Universe but<br />truly create one, together.</em></p>
-        <p><em>— In Another Sky 💗</em></p>
+        <p className="poem-emphasis"><em>— In Another Sky 💗</em></p>
       </div>
       <p>I wanna add to this:</p>
       <p className="poem-lines">And even if we drift, branch out beneath different skies,<br />May we find our way back to where our universe lies.</p>
       <p className="poem-emphasis"><em>— The universe remembers 💫</em></p>
-      <p className="letter-signoff"><strong>Hydrogen</strong></p>
+      <p className="letter-title letter-signoff"><strong>Hydrogen</strong></p>
     </section>
   </div>;
 }
