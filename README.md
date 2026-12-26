@@ -28,7 +28,15 @@ The table allows visitors to insert an attempt but only the Hydrogen identity ca
 
 ## Existing password login
 
-The page's password check still calls the `auth-access` Supabase Edge Function. If that login is already working, no extra login setup is needed. If it is not deployed yet, the function and its two Supabase Auth users must be configured separately; the direct password-attempt table does not replace login authentication.
+The page's password check calls the `auth-access` Supabase Edge Function. If Access says “Could not reach the authentication service,” deploy that function:
+
+```sh
+npx supabase login
+npx supabase link --project-ref boxbbjcsufyrtmstrlzs
+npx supabase functions deploy auth-access
+```
+
+Before deploying, create the Hydrogen and Helium users in Supabase **Authentication → Users**, then add their exact email addresses as `HYDROGEN_EMAIL` and `HELIUM_EMAIL` in **Edge Functions → Secrets**. Set each user's `app_metadata.identity` to `Hydrogen` or `Helium` in the SQL Editor. The function needs no database migration or service role secret.
 
 Never put the Supabase service role key, database password, or GitHub token in `.env.local`, Vercel frontend variables, or browser code. Only the URL and publishable key belong in `VITE_` variables.
 
